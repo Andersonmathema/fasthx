@@ -29,6 +29,25 @@ async def list_todos(request: Request, hx_request: Annotated[
     return JSONResponse(content=jsonable_encoder(todos))
 
 
+@app.post("/todos", response_class=HTMLResponse)
+async def create_todo(request: Request, todo: Annotated[str, Form()]):
+    todos.append(TODO(todo))
+    return templates.TemplateResponse(
+        request=request, name="todos.html", context={"todos":todos} 
+    )
+
+
+@app.put("/todos/{todo_id}", response_class=HTMLResponse)
+async def create_todo(request: Request, todo_id:str, text: Annotated[str, Form()]):
+    for index, todo in enumerate(todos):
+        if str(todo.id) == todo_id:
+            todo.text = text
+            break
+    return templates.TemplateResponse(
+        request=request, name="todos.html", context={"todos":todos} 
+    )
+
+
 # Todo Model
 
 class TODO:
@@ -38,7 +57,7 @@ class TODO:
         self.done = False
 
 #In-memory storage for todos
-todos = [{"id": "1234uuu", "text": "TODO # 1", "done": False}]
+todos = []
 
 
 
