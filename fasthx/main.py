@@ -19,7 +19,13 @@ async def index(request: Request):
     )
 
 @app.get("/todos", response_class=HTMLResponse)
-async def list_todos(request: Request):
+async def list_todos(request: Request, hx_request: Annotated[
+    Union[str, None
+    ], Header()] = None):
+    if hx_request:
+        return templates.TemplateResponse(
+            request=request, name="todos.html", context={"todos":todos}
+        )
     return JSONResponse(content=jsonable_encoder(todos))
 
 
@@ -32,7 +38,7 @@ class TODO:
         self.done = False
 
 #In-memory storage for todos
-todos = [{"id": "1234uuu", "text": "test", "done": False}]
+todos = [{"id": "1234uuu", "text": "TODO # 1", "done": False}]
 
 
 
